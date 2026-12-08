@@ -75,3 +75,15 @@ test("heartbeats: failing, warning, late and healthy jobs are told apart", async
   const r = await readJobs(dir, NOW);
   assert.deepEqual([r.jobs, r.ok, r.failing.length, r.warning.length, r.late.length, r.deferred, r.unreadable], [6, 1, 1, 1, 1, 1, 1]);
 });
+
+test("each problem says how long ago in words, with the local clock time", async () => {
+  process.env.DIGEST_TIMEZONE = "America/Los_Angeles";
+  const p = await log([
+    { iso: at(300), class: "rsvp", severity: "warn", text: "RSVP closes tonight" },
+    { iso: at(1), class: "login", severity: "critical", text: "login ending" },
+  ]);
+  const r = await readAlerts(p, 12, NOW);
+  const by = Object.fromEntries(r.problems.map((x) => [x.source, x]));
+  assert.equal(by.rsvp.lastSeen, "5 hours ago (7:00 AM)");
+  assert.equal(by.login.firstSeen, "1 minute ago (11:59 AM)");
+});

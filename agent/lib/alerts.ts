@@ -69,7 +69,16 @@ export async function readAlerts(path: string, hours: number, now = Date.now()) 
   }
 
   const all = [...groups.values()].sort((a, b) => (RANK[b.severity] ?? 1) - (RANK[a.severity] ?? 1) || b.times - a.times || b.last - a.last);
-  const iso = (t: number) => new Date(t).toISOString();
+  // Times go to the model already worked out: on 2026-12-07 it read UTC stamps and called a five-hour-old alert
+  // "an hour ago". So each problem says how long ago, in words, with the local clock time beside it.
+  const zone = process.env.DIGEST_TIMEZONE || undefined;
+  const clock = (t: number) => new Date(t).toLocaleTimeString("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
+  const ago = (t: number) => {
+    const min = Math.max(0, Math.round((now - t) / 60_000));
+    const n = (v: number, unit: string) => `${v} ${unit}${v === 1 ? "" : "s"} ago`;
+    const span = min < 1 ? "just now" : min < 60 ? n(min, "minute") : min < 48 * 60 ? n(Math.round(min / 60), "hour") : n(Math.round(min / 1440), "day");
+    return `${span} (${clock(t)})`;
+  };
   const LIMIT = 40;
   return {
     // The model has no clock. Deadlines in alert texts only make sense against the time now.
@@ -82,7 +91,7 @@ export async function readAlerts(path: string, hours: number, now = Date.now()) 
     unreadableLines: unreadable,
     problems: all.slice(0, LIMIT).map((g) => ({
       source: g.source, severity: g.severity, times: g.times, reachedPhone: g.reachedPhone,
-      first: iso(g.first), last: iso(g.last), text: g.text.slice(0, 320),
+      firstSeen: ago(g.first), lastSeen: ago(g.last), text: g.text.slice(0, 320),
     })),
     notShown: Math.max(0, all.length - LIMIT),
   };

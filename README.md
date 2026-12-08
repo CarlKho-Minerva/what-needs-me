@@ -58,7 +58,7 @@ Node 26 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local    # pick a model; Gemini's free tier works
+cp .env.example .env.local    # pick a model; Gemini's free tier works if you list a few models
 npm run sample                # fresh made-up alerts and heartbeats
 npm run dev                   # eve's terminal chat: ask "what needs me?"
 ```

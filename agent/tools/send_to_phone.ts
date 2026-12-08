@@ -1,5 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
+import { writeHeartbeat } from "../lib/heartbeat.ts";
 
 // Telegram's sendMessage, one way: the bot never listens, so it can share a bot that other tools already poll.
 export default defineTool({
@@ -19,16 +20,7 @@ export default defineTool({
     // Telegram's error text never contains the token, but keep it out of every message anyway.
     if (!res.ok || !body.ok) throw new Error(`Telegram refused the message: ${String(body.description ?? res.status).replaceAll(token, "<token>")}`);
 
-    // A digest that stops arriving should be noticed, so record each send where a watchdog can see it.
-    const beat = process.env.HEARTBEAT_FILE;
-    if (beat) {
-      const { writeFile } = await import("node:fs/promises");
-      const now = new Date();
-      await writeFile(beat, JSON.stringify({
-        job: "what-needs-me", ts: now.toISOString(), status: "ok", summary: text.split("\n")[0].slice(0, 200),
-        next_expected: new Date(now.getTime() + 13 * 3600_000).toISOString(),
-      }, null, 2));
-    }
+    await writeHeartbeat("ok", text.split("\n")[0]);
     return { sent: true };
   },
 });
