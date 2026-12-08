@@ -1,0 +1,6 @@
+{
+  "job": "tiktok-post",
+  "status": "fail",
+  "ts": "2026-12-08T02:18:45.602Z",
+  "summary": "exit 1: upload screen did not open; nothing was posted"
+}

@@ -1,0 +1,6 @@
+{
+  "job": "gpu-probe",
+  "status": "fail",
+  "ts": "2026-12-08T03:11:45.602Z",
+  "summary": "model server has not finished a 1-token generation for 48 checks (~240 min)"
+}
