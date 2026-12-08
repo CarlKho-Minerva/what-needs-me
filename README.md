@@ -4,7 +4,7 @@ An [eve](https://eve.dev) agent that reads everything your agents report and tel
 things that need you.
 
 I run a lot of small agents and scripts: job hunters, posting bots, backups, model servers, a watchdog that
-watches the rest. They page my phone about sixty times a day, and the pager holds back more than a hundred more as
+watches the rest. They page my phone sixty or seventy times a day, and the pager holds back more than a hundred more as
 repeats. Most of it reads like `Job 'kit-audit' FAILED (exit 1, status fail)`. Somewhere in that pile is the one
 message that actually needs me, like a dinner RSVP that closes at ten and is stuck on a CAPTCHA only I can solve.
 
